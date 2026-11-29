@@ -15,15 +15,15 @@ fn fallback(out: [][32]u8, in: []const [32]u8) void {
 }
 
 fn isSupported() bool {
-    if (builtin.cpu.arch.isAARCH64()) {
+    if (builtin.target.cpu.arch.isAarch64()) {
         return true;
     }
 
     // hashtree_hash selects SHA-NI, AVX-512, AVX2, AVX, SSE or generic C at runtime, so this must not depend on the
     // compile-time CPU. The x86 backends are assembled on the same targets as in build.zig.
-    if (builtin.cpu.arch == .x86_64 and
-        builtin.os.tag != .macos and
-        !(builtin.os.tag == .windows and builtin.abi == .msvc))
+    if (builtin.target.cpu.arch == .x86_64 and
+        builtin.target.os.tag != .macos and
+        !(builtin.target.os.tag == .windows and builtin.target.abi == .msvc))
     {
         return true;
     }

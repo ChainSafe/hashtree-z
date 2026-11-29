@@ -32,7 +32,7 @@ pub fn build(b: *std.Build) void {
 
     const os = target.result.os.tag;
     const abi = target.result.abi;
-    if (target.result.cpu.arch.isArm() or target.result.cpu.arch.isAARCH64()) {
+    if (target.result.cpu.arch.isArm() or target.result.cpu.arch.isAarch64()) {
         lib.root_module.addCSourceFiles(.{
             .root = upstream.path("src"),
             .files = &[_][]const u8{
