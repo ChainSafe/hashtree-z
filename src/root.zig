@@ -1,9 +1,7 @@
 const std = @import("std");
 const builtin = @import("builtin");
 
-const c = @cImport({
-    @cInclude("hashtree.h");
-});
+const c = @import("hashtree_c");
 
 /// If hashtree is not supported, fallback to using the (cross-platform) std lib
 fn fallback(out: [][32]u8, in: []const [32]u8) void {
@@ -17,15 +15,15 @@ fn fallback(out: [][32]u8, in: []const [32]u8) void {
 }
 
 fn isSupported() bool {
-    if (builtin.cpu.arch.isAARCH64()) {
+    if (builtin.target.cpu.arch.isAarch64()) {
         return true;
     }
 
     // hashtree_hash selects SHA-NI, AVX-512, AVX2, AVX, SSE or generic C at runtime, so this must not depend on the
     // compile-time CPU. The x86 backends are assembled on the same targets as in build.zig.
-    if (builtin.cpu.arch == .x86_64 and
-        builtin.os.tag != .macos and
-        !(builtin.os.tag == .windows and builtin.abi == .msvc))
+    if (builtin.target.cpu.arch == .x86_64 and
+        builtin.target.os.tag != .macos and
+        !(builtin.target.os.tag == .windows and builtin.target.abi == .msvc))
     {
         return true;
     }
@@ -52,8 +50,8 @@ pub fn hash(out: [][32]u8, in: []const [32]u8) Error!void {
 }
 
 test {
-    const chunks: [2][32]u8 = [_][32]u8{[_]u8{0xAB} ** 32} ** 2;
-    var out: [1][32]u8 = [_][32]u8{[_]u8{0} ** 32};
+    const chunks: [2][32]u8 = @splat(@splat(0xAB));
+    var out: [1][32]u8 = @splat(@splat(0));
     try hash(&out, &chunks);
     const expected_hash: [32]u8 = [_]u8{
         0xec, 0x65, 0xc8, 0x79, 0x8e, 0xcf, 0x95, 0x90, 0x24, 0x13, 0xc4, 0x0f, 0x7b, 0x9e,
@@ -65,7 +63,7 @@ test {
 }
 
 test "overlapping memory" {
-    var chunks: [50][32]u8 = [_][32]u8{[_]u8{0xAB} ** 32} ** 50;
+    var chunks: [50][32]u8 = @splat(@splat(0xAB));
     var out: [25][32]u8 = undefined;
     try hash(&out, &chunks);
     try hash(chunks[0..25], &chunks);

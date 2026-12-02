@@ -1,4 +1,5 @@
 const std = @import("std");
+const Translator = @import("translate_c").Translator;
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
@@ -31,7 +32,7 @@ pub fn build(b: *std.Build) void {
 
     const os = target.result.os.tag;
     const abi = target.result.abi;
-    if (target.result.cpu.arch.isArm() or target.result.cpu.arch.isAARCH64()) {
+    if (target.result.cpu.arch.isArm() or target.result.cpu.arch.isAarch64()) {
         lib.root_module.addCSourceFiles(.{
             .root = upstream.path("src"),
             .files = &[_][]const u8{
@@ -85,6 +86,12 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     module.linkLibrary(lib);
+    const headers: Translator = .init(b.dependency("translate_c", .{}), .{
+        .c_source_file = upstream.path("src/hashtree.h"),
+        .target = target,
+        .optimize = optimize,
+    });
+    module.addImport("hashtree_c", headers.mod);
 
     const mod_unit_tests = b.addTest(.{
         .root_module = module,
