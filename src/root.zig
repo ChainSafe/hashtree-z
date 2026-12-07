@@ -1,7 +1,7 @@
 const std = @import("std");
 const builtin = @import("builtin");
 
-const c = @import("hashtree_c");
+extern "c" fn hashtree_hash(output: [*]u8, input: [*]const u8, count: u64) void;
 
 /// If hashtree is not supported, fallback to using the (cross-platform) std lib
 fn fallback(out: [][32]u8, in: []const [32]u8) void {
@@ -41,7 +41,7 @@ pub fn hash(out: [][32]u8, in: []const [32]u8) Error!void {
     }
 
     if (comptime isSupported()) {
-        c.hashtree_hash(
+        hashtree_hash(
             @ptrCast(out.ptr),
             @ptrCast(in.ptr),
             out.len,
