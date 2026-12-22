@@ -10,6 +10,7 @@
     .fingerprint = 0xf963e115bea813b0,
     .minimum_zig_version = "0.17.1",
     .paths = .{
+        "LICENSE",
         "build.zig",
         "build.zig.zon",
         "src",
